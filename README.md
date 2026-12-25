@@ -2,12 +2,13 @@
 
 Decides when a battery should charge and discharge, using real New York electricity prices.
 
-**Status:** part 2 of 4. It stores NYISO day-ahead prices in PostgreSQL and finds the most profitable
-charging schedule for any day.
+**Status:** part 3 of 4 in progress. It stores NYISO day-ahead prices in PostgreSQL, finds the most
+profitable charging schedule for any day, and serves it through an API.
 
 - [x] 1. Download and store prices
 - [x] 2. Find the best charging schedule for a day
-- [ ] 3. API and web page
+- [x] 3a. API
+- [ ] 3b. Web page
 - [ ] 4. Price forecasts, deployment, and measured results
 
 ## Set up (Windows PowerShell)
@@ -31,6 +32,12 @@ docker compose up -d --wait
 .\.venv\Scripts\python -m pytest
 ```
 
+Start the API, then open http://127.0.0.1:8000/docs to try it:
+
+```powershell
+.\.venv\Scripts\python -m uvicorn battery.api:app --reload
+```
+
 Stop the database with `docker compose stop`. Your data is kept.
 
 ## How it works
@@ -44,6 +51,7 @@ Stop the database with `docker compose stop`. Your data is kept.
 | `battery/show_day.py` | Command that prints one day's prices |
 | `battery/optimizer.py` | Finds the most profitable schedule |
 | `battery/schedule_day.py` | Command that prints the best schedule for one day |
+| `battery/api.py` | Web API: zones, saved dates, and schedules |
 
 ## Assumptions
 

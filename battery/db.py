@@ -51,3 +51,16 @@ def prices_for_day(conn: psycopg.Connection, zone: str, day: date) -> list[tuple
         """,
         {"zone": zone, "day": day},
     ).fetchall()
+
+
+def date_range(conn: psycopg.Connection, zone: str) -> tuple[date | None, date | None]:
+    """First and last New York calendar day saved for a zone, or (None, None)."""
+    return conn.execute(
+        """
+        SELECT (MIN(hour_start) AT TIME ZONE 'America/New_York')::date,
+               (MAX(hour_start) AT TIME ZONE 'America/New_York')::date
+        FROM day_ahead_prices
+        WHERE zone = %s
+        """,
+        (zone,),
+    ).fetchone()

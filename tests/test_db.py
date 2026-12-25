@@ -3,23 +3,8 @@
 from datetime import date, datetime, timezone
 from decimal import Decimal
 
-import psycopg
-import pytest
-
 from battery import db
 from battery.nyiso import Price
-
-
-@pytest.fixture
-def conn():
-    try:
-        connection = db.connect()
-    except (psycopg.OperationalError, SystemExit):
-        pytest.skip("database is not running")
-    db.create_tables(connection)
-    yield connection
-    connection.rollback()
-    connection.close()
 
 
 def test_saving_twice_updates_instead_of_duplicating(conn):

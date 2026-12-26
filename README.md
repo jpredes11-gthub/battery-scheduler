@@ -2,25 +2,28 @@
 
 Decides when a battery should charge and discharge, using real New York electricity prices.
 
-**Status:** part 3 of 4 in progress. It stores NYISO day-ahead prices in PostgreSQL, finds the most
-profitable charging schedule for any day, and serves it through an API.
+**Status:** part 3 of 4. It stores NYISO day-ahead prices in PostgreSQL, finds the most profitable
+charging schedule for any day, and shows it on a web page.
 
 - [x] 1. Download and store prices
 - [x] 2. Find the best charging schedule for a day
-- [x] 3a. API
-- [ ] 3b. Web page
+- [x] 3. API and web page
 - [ ] 4. Price forecasts, deployment, and measured results
 
 ## Set up (Windows PowerShell)
 
-You need [Python 3.11+](https://www.python.org/downloads/) and
-[Docker Desktop](https://www.docker.com/products/docker-desktop/), with Docker Desktop open.
+You need [Python 3.11+](https://www.python.org/downloads/),
+[Docker Desktop](https://www.docker.com/products/docker-desktop/) (open), and
+[Node.js](https://nodejs.org) 22 or newer.
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 copy .env.example .env
 docker compose up -d --wait
+cd web
+npm install
+cd ..
 ```
 
 ## Run
@@ -32,10 +35,17 @@ docker compose up -d --wait
 .\.venv\Scripts\python -m pytest
 ```
 
-Start the API, then open http://127.0.0.1:8000/docs to try it:
+Start the API and leave it running. Its test page is at http://127.0.0.1:8000/docs.
 
 ```powershell
 .\.venv\Scripts\python -m uvicorn battery.api:app --reload
+```
+
+In a second window, start the web page, then open http://localhost:5173:
+
+```powershell
+cd web
+npm run dev
 ```
 
 Stop the database with `docker compose stop`. Your data is kept.
@@ -52,6 +62,8 @@ Stop the database with `docker compose stop`. Your data is kept.
 | `battery/optimizer.py` | Finds the most profitable schedule |
 | `battery/schedule_day.py` | Command that prints the best schedule for one day |
 | `battery/api.py` | Web API: zones, saved dates, and schedules |
+| `web/src/App.jsx` | Web page: inputs, and requests to the API |
+| `web/src/Results.jsx`, `Charts.jsx` | Web page: profit, charts, and table |
 
 ## Assumptions
 
